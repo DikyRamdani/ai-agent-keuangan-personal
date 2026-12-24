@@ -15,8 +15,10 @@ ai-agent-keuangan-personal/
 ├── suara.py             # Modul fitur input/output suara
 ├── pemasukan.txt        # Penyimpanan data transaksi pemasukan
 ├── pengeluaran.txt      # Penyimpanan data transaksi pengeluaran
+├── requirements.txt     # Daftar library Python yang dibutuhkan
 └── .gitignore           # Daftar file/folder yang diabaikan Git
 ```
+
 
 ## Persiapan & Instalasi
 
@@ -41,11 +43,11 @@ source venv/bin/activate
 ```
 
 ### 3. Instal Library yang Dibutuhkan
-Instal library yang digunakan pada proyek ini (misalnya `google-genai` serta library audio yang dipakai di `suara.py`):
+Instal seluruh library yang diperlukan secara otomatis dari file `requirements.txt`:
 ```bash
-pip install google-genai
+pip install -r requirements.txt
 ```
-*(Catatan: Jika sudah membuat file `requirements.txt`, cukup jalankan `pip install -r requirements.txt`).*
+
 
 ### 4. Konfigurasi API Key
 Pastikan API Key sudah diatur sebagai *environment variable* sebelum menjalankan program agar tetap aman:
