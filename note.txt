@@ -1,0 +1,13 @@
+======================
+== KOREKSI AI AGENT ==
+======================
+
+1. kata kemarin tidak mencatat pengeluaran di tanggal kemarin,
+tetapi masih dicatat dihari yang sama ketika kita ngobrol dengan ai agent.
+
+2. masih ada data waktu bicara, selesai bicara, dan generate respon.
+(masih memungkinkan untuk melakukan perubahan agar mempercepat respon)
+
+3. coba ganti file pengeluaran dan pemsukan dengan file .xlsl dan coba buat
+kode untuk menghasilkan rekap pengeluaran dengan chart. 
+

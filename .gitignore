@@ -1,0 +1,6 @@
+venv/
+.aiagent/
+__pycache__/
+*.sublime-project
+*.sublime-workspace
+.env
