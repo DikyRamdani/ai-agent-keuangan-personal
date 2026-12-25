@@ -15,7 +15,7 @@ ai-agent-keuangan-personal/
 ├── main.py              # Program utama untuk menjalankan AI Agent
 ├── logika_keuangan.py   # Parsing transaksi, normalisasi tanggal, pencatatan, dan rekap
 ├── pembersih_teks.py    # Modul pemrosesan dan pembersihan teks input
-├── suara.py             # Modul input/output suara (ElevenLabs → gTTS → pyttsx3)
+├── suara.py             # Modul input/output suara (gTTS → pyttsx3)
 ├── tes_rekap.py         # Pengujian terisolasi logika keuangan & tanggal
 ├── note.txt             # Catatan tambahan proyek
 ├── requirement.txt      # Daftar library Python yang dibutuhkan
