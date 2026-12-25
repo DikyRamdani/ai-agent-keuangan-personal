@@ -5,7 +5,8 @@ Asisten pencatat keuangan personal berbasis Python yang memanfaatkan AI untuk me
 ## Fitur Utama
 - **Pencatatan Otomatis & Sadar Tanggal:** Mencatat transaksi pemasukan dan pengeluaran (termasuk *multi-item* dan tanggal mundur seperti `kemarin` atau `YYYY-MM-DD`) ke dalam file teks (`pemasukan.txt` dan `pengeluaran.txt`).
 - **Pemrosesan Teks & AI:** Membersihkan dan memahami input bahasa alami pengguna untuk dikategorikan ke dalam catatan keuangan melalui modul `pembersih_teks.py` dan `logika_keuangan.py`.
-- **Dukungan Suara Multi-Provider:** Modul audio (`suara.py`) menggunakan prioritas **ElevenLabs → gTTS → pyttsx3** (*fallback* offline/lokal).
+- **Dukungan Suara Multi-Provider:** Modul audio (`suara.py`) menggunakan prioritas **gTTS → pyttsx3**
+(*fallback* offline/lokal).
 - **Pengujian Terisolasi:** Dilengkapi `tes_rekap.py` yang menguji logika pencatatan dan rekap menggunakan direktori sementara agar tidak menyentuh data keuangan asli.
 
 ## Struktur Proyek
