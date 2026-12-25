@@ -1,6 +1,20 @@
+# Lingkungan virtual & cache Python
 venv/
 .aiagent/
 __pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editor & workspace
 *.sublime-project
 *.sublime-workspace
+
+# Kredensial & data pribadi
 .env
+pengeluaran.txt
+pemasukan.txt
+
+# File sementara & audio TTS
+*.tmp
+*.mp3
+*.wav
