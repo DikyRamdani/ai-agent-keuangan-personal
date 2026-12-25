@@ -64,12 +64,13 @@ export GEMINI_API_KEY="masukkan_api_key_kamu_disini"
 ```
 
 ## Cara Menjalankan Program
+Setelah virtual environment aktif dan API Key terpasang, jalankan program utama:
 
 Uji Logika Terlebih Dahulu (Opsional)
 ```bash
 python tes_rekap.py
 ```
-
+jalankan program utama
 ```bash
 python main.py
 ```
