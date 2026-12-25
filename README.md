@@ -3,21 +3,22 @@
 Asisten pencatat keuangan personal berbasis Python yang memanfaatkan AI untuk mencatat dan membaca data pemasukan serta pengeluaran secara interaktif melalui terminal, lengkap dengan dukungan fitur suara.
 
 ## Fitur Utama
-* **Pencatatan Otomatis:** Mencatat transaksi pemasukan dan pengeluaran ke dalam file teks (`pemasukan.txt` dan `pengeluaran.txt`).
-* **Pemrosesan Teks & AI:** Membersihkan dan memahami input bahasa alami pengguna untuk dikategorikan ke dalam catatan keuangan.
-* **Dukungan Suara:** Dilengkapi modul audio (`suara.py`) untuk interaksi berbasis suara.
+- **Pencatatan Otomatis & Sadar Tanggal:** Mencatat transaksi pemasukan dan pengeluaran (termasuk *multi-item* dan tanggal mundur seperti `kemarin` atau `YYYY-MM-DD`) ke dalam file teks (`pemasukan.txt` dan `pengeluaran.txt`).
+- **Pemrosesan Teks & AI:** Membersihkan dan memahami input bahasa alami pengguna untuk dikategorikan ke dalam catatan keuangan melalui modul `pembersih_teks.py` dan `logika_keuangan.py`.
+- **Dukungan Suara Multi-Provider:** Modul audio (`suara.py`) menggunakan prioritas **ElevenLabs → gTTS → pyttsx3** (*fallback* offline/lokal).
+- **Pengujian Terisolasi:** Dilengkapi `tes_rekap.py` yang menguji logika pencatatan dan rekap menggunakan direktori sementara agar tidak menyentuh data keuangan asli.
 
 ## Struktur Proyek
 ```text
 ai-agent-keuangan-personal/
 ├── main.py              # Program utama untuk menjalankan AI Agent
+├── logika_keuangan.py   # Parsing transaksi, normalisasi tanggal, pencatatan, dan rekap
 ├── pembersih_teks.py    # Modul pemrosesan dan pembersihan teks input
-├── suara.py             # Modul fitur input/output suara
-├── pemasukan.txt        # Penyimpanan data transaksi pemasukan
-├── pengeluaran.txt      # Penyimpanan data transaksi pengeluaran
-├── requirements.txt     # Daftar library Python yang dibutuhkan
+├── suara.py             # Modul input/output suara (ElevenLabs → gTTS → pyttsx3)
+├── tes_rekap.py         # Pengujian terisolasi logika keuangan & tanggal
+├── note.txt             # Catatan tambahan proyek
+├── requirement.txt      # Daftar library Python yang dibutuhkan
 └── .gitignore           # Daftar file/folder yang diabaikan Git
-```
 
 
 ## Persiapan & Instalasi
@@ -25,21 +26,21 @@ ai-agent-keuangan-personal/
 ### 1. Clone Repository
 Unduh proyek ini ke komputer lokalmu:
 ```bash
-git clone https://github.com
+git clone [https://github.com/DikyRamdani/ai-agent-keuangan-personal.git](https://github.com/DikyRamdani/ai-agent-keuangan-personal.git)
 cd ai-agent-keuangan-personal
 ```
 
 ### 2. Buat & Aktifkan Virtual Environment
 **Di Windows (CMD / Git Bash):**
 ```bash
-python -m venv venv
-source venv/Scripts/activate
+python -m venv .venv
+source .venv/Scripts/activate
 ```
 
 **Di Linux / macOS / Termux:**
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 ### 3. Instal Library yang Dibutuhkan
@@ -63,7 +64,12 @@ export GEMINI_API_KEY="masukkan_api_key_kamu_disini"
 ```
 
 ## Cara Menjalankan Program
-Setelah virtual environment aktif dan API Key terpasang, jalankan program utama:
+
+Uji Logika Terlebih Dahulu (Opsional)
+```bash
+python tes_rekap.py
+```
+
 ```bash
 python main.py
 ```
