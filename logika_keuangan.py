@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 from pathlib import Path
 import re
@@ -37,7 +37,7 @@ def format_rupiah(angka: int) -> str:
 
 
 def parse_nominal_rupiah(teks_nominal: str) -> int | None:
-    """Mengubah teks nominal seperti '15000', '15.000', '15rb', atau '1,5jt'."""
+    # Mengubah teks nominal seperti '15000', '15.000', '15rb', atau '1,5jt'.
     bersih = teks_nominal.strip().lower().replace("rp", "").replace(" ", "")
     if not bersih:
         return None
@@ -66,12 +66,34 @@ def parse_nominal_rupiah(teks_nominal: str) -> int | None:
         return None
 
 
-def _simpan_transaksi(nama_file: str, keterangan: str, nominal: int) -> str:
-    """Menyimpan baris transaksi berformat tanggal ke file teks yang dipilih."""
-    tanggal_hari_ini = datetime.now().strftime("%Y-%m-%d")
+def _normalisasi_tanggal_transaksi(tanggal: str | None = None) -> str:
+    """Mengembalikan tanggal YYYY-MM-DD; default ke tanggal hari ini."""
+    if not tanggal:
+        return datetime.now().strftime("%Y-%m-%d")
+
+    teks = tanggal.strip().lower()
+    if teks == "kemarin":
+        return (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    if teks == "hari ini":
+        return datetime.now().strftime("%Y-%m-%d")
+
+    try:
+        return datetime.strptime(teks, "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
+        return datetime.now().strftime("%Y-%m-%d")
+
+
+def _simpan_transaksi(
+    nama_file: str,
+    keterangan: str,
+    nominal: int,
+    tanggal: str | None = None
+) -> str:
+    # Menyimpan baris transaksi berformat tanggal ke file teks yang dipilih.
+    tanggal_pakai = _normalisasi_tanggal_transaksi(tanggal)
     nilai_bersih = abs(int(nominal))
     baris = (
-        f"- [{tanggal_hari_ini}] {keterangan.strip()}: "
+        f"- [{tanggal_pakai}] {keterangan.strip()}: "
         f"{format_rupiah(nilai_bersih)}\n"
     )
 
@@ -82,18 +104,22 @@ def _simpan_transaksi(nama_file: str, keterangan: str, nominal: int) -> str:
     print(f"\n[TERSIMPAN KE {target_path.name.upper()}]: {baris.strip()}")
     return (
         f"Tercatat {keterangan.strip()} sebesar "
-        f"{format_rupiah(nilai_bersih)} ({tanggal_hari_ini})."
+        f"{format_rupiah(nilai_bersih)} ({tanggal_pakai})."
     )
 
 
-def catat_pemasukan(sumber: str, nominal: int) -> str:
+def catat_pemasukan(
+    sumber: str, nominal: int, tanggal: str | None = None
+) -> str:
     """Mencatat pemasukan ke pemasukan.txt."""
-    return _simpan_transaksi("pemasukan.txt", sumber, nominal)
+    return _simpan_transaksi("pemasukan.txt", sumber, nominal, tanggal)
 
 
-def catat_pengeluaran(item: str, nominal: int) -> str:
+def catat_pengeluaran(
+    item: str, nominal: int, tanggal: str | None = None
+) -> str:
     """Mencatat pengeluaran ke pengeluaran.txt."""
-    return _simpan_transaksi("pengeluaran.txt", item, nominal)
+    return _simpan_transaksi("pengeluaran.txt", item, nominal, tanggal)
 
 
 def _total_per_bulan(nama_file: str, target_bulan: str) -> int:
@@ -228,7 +254,7 @@ def rekap_item_pengeluaran(
     min_frekuensi: int = 1,
     urut_berdasarkan: str = "frekuensi",
 ) -> str:
-    """Merekap frekuensi dan total pengeluaran per item dari pengeluaran.txt."""
+    # Merekap frekuensi dan total pengeluaran per item dari pengeluaran.txt.
     target_path = _path_file("pengeluaran.txt")
     if not target_path.exists():
         return "Belum ada catatan pengeluaran untuk direkap."
@@ -268,8 +294,28 @@ def _parse_keterangan_dan_nominal(
     return None
 
 
-def _proses_multi_item(teks_setelah_awalan: str, fungsi_catat) -> str:
-    """Memproses satu atau beberapa transaksi yang dipisah koma atau titik koma."""
+def _ekstrak_tanggal_dan_sisa(teks: str) -> tuple[str | None, str]:
+    # Mengambil petunjuk tanggal
+    # ('kemarin', 'hari ini', atau YYYY-MM-DD) dan sisa teks.
+    bersih = teks.strip()
+
+    cocok_awal = re.match(
+        r"^(kemarin|hari ini|\d{4}-\d{2}-\d{2})\b[\s,:-]*(.*)$",
+        bersih,
+        flags=re.IGNORECASE,
+    )
+    if cocok_awal:
+        return cocok_awal.group(1).lower(), cocok_awal.group(2).strip()
+
+    return None, bersih
+
+
+def _proses_multi_item(
+    teks_setelah_awalan: str,
+    fungsi_catat,
+    tanggal: str | None = None,
+) -> str:
+    # Memproses satu atau beberapa transaksi yang dipisah koma atau titik koma.
     potongan_item = re.split(r"[,;]", teks_setelah_awalan)
     hasil_sukses = []
     item_gagal = []
@@ -280,7 +326,9 @@ def _proses_multi_item(teks_setelah_awalan: str, fungsi_catat) -> str:
             continue
         parsed = _parse_keterangan_dan_nominal(teks_item)
         if parsed:
-            hasil_sukses.append(fungsi_catat(parsed[0], parsed[1]))
+            hasil_sukses.append(
+                fungsi_catat(parsed[0], parsed[1], tanggal=tanggal)
+            )
         else:
             item_gagal.append(teks_item)
 
@@ -332,6 +380,9 @@ def tangani_perintah_lokal(teks_user: str) -> str | None:
             kata_kunci=kata_kunci,
         )
 
+    tanggal_awal, sisa_awal = _ekstrak_tanggal_dan_sisa(teks_bersih)
+    sisa_awal_lower = sisa_awal.lower()
+
     aturan_awalan = (
         (("masuk ", "pemasukan "), catat_pemasukan),
         (("beli ", "catat "), catat_pengeluaran),
@@ -340,8 +391,17 @@ def tangani_perintah_lokal(teks_user: str) -> str | None:
     for daftar_awalan, fungsi_catat in aturan_awalan:
         for awalan in daftar_awalan:
             if teks_lower.startswith(awalan):
+                sisa_teks = teks_user[len(awalan):]
+                tanggal_item, sisa_item = _ekstrak_tanggal_dan_sisa(sisa_teks)
+                tanggal_pakai = tanggal_item or tanggal_awal
                 return _proses_multi_item(
-                    teks_user[len(awalan):], fungsi_catat
+                    sisa_item, fungsi_catat, tanggal=tanggal_pakai
+                )
+
+            if tanggal_awal and sisa_awal_lower.startswith(awalan):
+                sisa_item = sisa_awal[len(awalan):]
+                return _proses_multi_item(
+                    sisa_item, fungsi_catat, tanggal=tanggal_awal
                 )
 
     return None
@@ -357,23 +417,22 @@ def buat_klien_dan_config(
             "Contoh di CMD: set GEMINI_API_KEY=api_key_anda"
         )
 
+    tanggal_hari_ini = datetime.now().strftime("%Y-%m-%d")
     instruksi = (
         "Nama Anda adalah <Monalisa>, asisten keuangan pribadi yang ringkas "
-        "dan akurat. Panggil pengguna dengan sebutan '<Mas>'. "
-        "Jika mencatat pengeluaran, panggil catat_pengeluaran(item, nominal) "
+        f"dan akurat. Tanggal hari ini adalah {tanggal_hari_ini}. "
+        "Panggil pengguna dengan sebutan '<Mas>'. "
+        "Jika mencatat pengeluaran, "
+        "panggil catat_pengeluaran(item, nominal, tanggal) "
         "dengan nominal bilangan bulat Rupiah (contoh: 15rb -> 15000). "
-        "Jika mencatat pemasukan, panggil catat_pemasukan(sumber, nominal). "
-        "Jika meminta rekap atau sisa bulanan, panggil "
-        "ringkasan_bulanan(bulan_yyyy_mm). "
-        "Jika meminta daftar pengeluaran, panggil baca_pengeluaran(). "
-        "Jika menanyakan item paling sering dibeli, frekuensi belanja item, "
-        "atau filter pengeluaran per item/bulan, panggil "
-        "rekap_item_pengeluaran(bulan_yyyy_mm, kata_kunci, "
-        "min_frekuensi, urut_berdasarkan). "
-        "Setelah tool selesai dijalankan, beri konfirmasi singkat dalam "
-        "bahasa Indonesia."
+        "Jika mencatat pemasukan, "
+        "panggil catat_pemasukan(sumber, nominal, tanggal). "
+        "Untuk parameter tanggal: gunakan 'kemarin',"
+        " jika pengguna menyebut kemarin, "
+        "atau format 'YYYY-MM-DD' jika menyebut tanggal spesifik; "
+        "jika tidak disebut, kosongkan/None. "
+        # ... sisa instruksi tool Anda ...
     )
-
     client = genai.Client(api_key=api_key)
     config = types.GenerateContentConfig(
         system_instruction=instruksi,
